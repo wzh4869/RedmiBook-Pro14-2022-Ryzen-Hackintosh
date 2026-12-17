@@ -2,15 +2,20 @@
 
 [中文](validation.zh-CN.md) | English | [Project README](../README.en.md)
 
-As of **2026-11-11 (Asia/Shanghai)**, this record covers the machine listed in the [README](../README.en.md#tested-hardware). Source, configuration and build steps are now included. Historical hardware results and the new public builds are recorded separately; private raw logs are not published.
+As of **2026-12-17 (Asia/Shanghai)**, this record covers the machine listed in the [README](../README.en.md#tested-hardware). The current baseline is Tahoe 26.7.2 / 25G332, `MacPro7,1`, P1111 BIOS UMA 2 GiB and GPU candidate 32 (`VTrimZeroFloor`). Public build checks and historical hardware results are recorded separately; private raw logs are not published.
 
-## Public build checks: 2026-11-11
+## Public build checks: 2026-12-17
 
-The GPU executable, Wi-Fi Core / Front and generated Bluetooth patch were rebuilt from pinned public dependencies and local inputs, then compared with the tested versions. The new EFI assembler ran successfully: 73 content files, 24 load entries and 16 Tahoe kernel patches. Four rebuilt SSDTs are byte-identical to the machine's originals; x86_64, dependency order and OpenCore 1.0.5 `ocvalidate` passed. The generated personal VBIOS also matches the original injected copy.
+On an Apple Silicon build host, the full `fetch_inputs.py`, `prepare_compat.py` and `assemble_efi.py` workflow was rerun from public dependencies and local inputs:
 
-Bluetooth native / ASan / UBSan checks and 28 upstream Wi-Fi userspace scenarios passed. They do not replace physical peripheral or radio tests. The optional UMA tool passed its existing entry tests and x86_64 UEFI build. The compact record is [publication-checks.json](publication-checks.json).
+- All 13 pinned dependencies downloaded and verified, including GitHub Actions artifacts for Lilu and VoodooI2C that require GitHub authentication. RealtekBluetoothFirmware was built locally with `make` from pinned mirror source commit `22e501a8`; its 44 source files are byte-identical to the old 1.0.2 source cache. The rebuilt binary is not claimed to be byte-identical to the old release.
+- The three OCLP Wi-Fi compatibility archives matched pinned hashes. The assembled public EFI contains 84 content files, 26 `Kernel/Add` load entries and 16 Tahoe kernel patches; all four rebuilt SSDTs are byte-identical to the live candidate 32 machine.
+- x86_64, dependency order and OpenCore 1.0.8 `ocvalidate` (`No issues found`) passed. The generated personal VBIOS produces the same 512 MiB / 128-bit injection as the candidate 32 machine's injected copy.
+- Compared with the live candidate 32's 87 files, the public package omits `RmbMemoryProbe.efi`, `GoodixUSBProbe.kext` and the Darwin 24-inactive `RembrandtGfx.kext`. The assembly workflow keeps only the PS/2 keyboard plugin, removes the Broadcom plugin from IO80211FamilyLegacy and re-signs both bundles, so the PS/2 `CodeResources` are regenerated. Configuration differences are limited to the documented sanitization and omissions.
+- Fetched AirPort_RTW89 Core, nested Front, top-level and nested Owly, BroadTek, Lilu, VoodooI2C / HID, SimpleHDA and PS/2 input executables match the candidate 32 versions. `RealtekBluetoothCompat.kext` and the rebuilt firmware kext are local build outputs; byte identity with the live binaries is not claimed.
+- GPU repository pinned commit `4ac3e05b1436444de3ed554a1f38d2a989087844` contains 33 public source files. An offline rebuild matches candidate 32 code and data regions, differing only in a 17-byte LC_UUID / header checksum field.
 
-Identity sanitization, inactive Darwin 24 removal and omission of the optional logger were compared in code. The new assembled package has not been installed or booted again. The following sections report historical machine tests; no complete machine test suite was run.
+The public template difference from candidate 32 was checked item by item against the plists; the compact record is [publication-checks.json](publication-checks.json). This sync did not reinstall, replace the EFI, reboot or perform hardware acceptance on the RedmiBook. The machine still runs candidate 32 with P1111 UMA 2G; public build success and hardware boot acceptance remain separate results.
 
 ## System and historical scope
 
@@ -19,13 +24,48 @@ Identity sanitization, inactive Darwin 24 removal and omission of the optional l
 | 2026-11-09 | Sequoia 15.8.1 / 24H32 | Correcting the GPU path and PCI revision mapping (`02 → c7`) allowed initialization; 1024 Metal compute results and 1024 rendered pixels passed readback checks, together with native Wi-Fi connectivity and battery status |
 | 2026-11-09 | Tahoe 26.7.2 / 25G332 | Installed and reached the desktop; Metal, the 120 Hz display, Wi-Fi, speakers / Safari video and trackpad passed their respective checks; an S1 BLE mouse passed short pairing and input checks |
 | 2026-11-10 | Retained systems | The original Sequoia system volume was deleted; only Tahoe is currently retained. Historical Sequoia success does not mean that system can still boot |
-| 2026-11-11 | Tahoe, local GPU candidate 23 | The combined-region allocation fallback was deployed and booted; basic rendering, large-texture samples and verified window transitions passed. Stutter showed only an uncertain partial subjective improvement |
+| 2026-11-11 | Tahoe, local GPU candidate 23 | 512 MiB VRAM era: combined-region allocation fallback deployed and booted; basic rendering, large-texture samples and window transitions passed; VCN was disabled at that time. This is no longer the baseline |
+| 2026-12-17 | Tahoe, candidate 32 + P1111 UMA 2 GiB | 87/87 enabled files verified; startup probes, 240-round VRAM churn, pressure / light-load / 4K playback checks passed; 4K hardware-decoded playback works. **8K pressure remains unresolved** |
 
 Local candidate numbers distinguish experiments. They are neither driver version numbers nor repository release versions.
 
-## Candidate 23: targeted and hardware results
+## Candidate 32: 2026-12-17 hardware and targeted results
 
-This iteration changes the GPU binary and boot configuration to add a controllable combined-region mode, retaining the previous render-command staging implementation. Successful native allocations keep their original result. If native allocation fails and the fallback switches are enabled, Apple's native type 2 allocator assembles fragments across the full range. Removing the new switch restores candidate 22's lower-region fallback. No kernel imports were added; VCN remains disabled.
+The machine currently uses `MacPro7,1`, candidate 32 (`VTrimZeroFloor`) and `-rmbmmadm -rmbvcn -rmbshared8g`, with the P1111 BIOS UMA menu set to 2 GiB; the injected VBIOS table remains 512 MiB / 128-bit. This round only ran read-only / probe checks on the existing validated configuration; it did not write the internal ESP or reset NVRAM.
+
+| Check type | Result | What it establishes |
+|---|---|---|
+| Deployment and boot | Live enabled EFI passed 87/87 file verification; boot logs show the sentinel, VCN enable and hooks, vtrim, `pressure floor 0 MB` and allocstats; `recoveryCount=0`, `evictionWait=0` | The boot actually loaded candidate 32's 4K video-memory path |
+| Synthetic load and VRAM churn | Short synthetic load and Metal probe passed after boot; 240-round VRAM churn had no allocation, command or readback failures, GPU recovery count stayed 0 | The tested allocation / command staging / reclamation paths are stable, not every application workload |
+| UMA comparison | 512 MiB (candidate 33) → 1 GiB → 2 GiB improved lock-screen pressure step by step; at 2G, 185 s lock-screen peak was 40 large allocations, 0 failures, 0 hopeless retries, minimum GPU free 906.7 MiB; unlocked light load had 0 failures | 2 GiB UMA materially helps lock-screen and light-load allocation pressure |
+| Edge heavy-load burst (08:41–08:47) | 3,581 large allocation failures and 2,772 hopeless retries; GPU usage peaked at 2030.4 MiB with 17.1 MiB free. The system stayed stable: recovery 0, wait 0, swap 0, no new panic / diagnostics, no display gap over 8 ms at 120 Hz; subsequent 4K playback worked | VRAM can still be exhausted under heavy load, but the system did not crash or drop below 120 Hz; this is a pressure boundary, not a complete fix |
+| Read-only check (10:22) | Load 1.40, swap 0, 34,809 free pages; rtw89 0.7.1 scanning about every 31 s; vtrim active, no new diagnostics | Normal light load and Wi-Fi driver operation |
+| Read-only during 4K playback (10:31) | Load 0.53 / 0.91 / 2.14, no new panic / diagnostics; 15 large allocations in the last 60 s with 0 failures; recovery 0, wait 0; `en0` online | The current 4K hardware-decoded playback target works |
+
+**8K remains unresolved.** Edge playing YouTube 8K still shows VTDecoder 49.8 MB output-buffer allocation failures / hopeless retries. Locally prepared alternatives — candidate 34's 64 KiB fragmentation retry, AirPort_RTW89 official 0.8.0-BETA, unmerged PR #29 wake experiment and the AV1 reference-reclamation package — are offline only and **not applied to this baseline**. The system AV1 plugin is installed separately and is not part of this repository. Sleep/wake, external displays, long-duration or 4K encoding, DRM and long-term stability have not been accepted.
+
+## Other feature scopes
+
+Manual audio, trackpad and Bluetooth checks were performed on 2026-11-09. The candidate 32 run rechecked the GPU, internal display, Wi-Fi, battery, 4K playback and read-only boot status; it did not repeat all manual checks for those features.
+
+| Feature | Tested scope | Still unverified |
+|---|---|---|
+| Display / battery | 2560 × 1600, 1280 × 800 HiDPI, 120 Hz; P1111 UMA 2 GiB VRAM; charge level and AC status read correctly | Brightness control, battery life and complete power management |
+| Wi-Fi | AirPort_RTW89 0.7.1 system UI connection, HTTPS access, `en0` online; read-only check shows scans about every 31 s | Dedicated checks for saved networks, automatic reconnection and sleep/wake |
+| Audio / video playback | 2026-11-09 built-in speakers and at least 30 seconds of continuous Bilibili playback with sound in Safari; candidate 32 enables VCN and 4K hardware-decoded playback works | 8K still fails; microphone recording, headphone switching, long-duration or 4K encoding, DRM |
+| Trackpad | 2026-11-09 movement, mechanical clicks, tap-to-click, two-finger right-click and two-/three-finger gestures | Every gesture in every application and long-term stability; candidate 32 did not repeat all manual checks |
+| Bluetooth | 2026-11-09 the 25G332 readiness patch was active; S1 pairing, encryption, movement, buttons, scrolling and short reconnection after power-off worked | Candidate 32 did not repeat all peripheral tests; Bluetooth headphones, other peripherals, high-throughput BLE, sleep and long-term stability |
+| Camera / fingerprint | Hardware IDs identified | Functional validation; Touch ID is not listed as supported |
+
+The full upstream test suite, complete machine validation, long-duration workloads, sleep/wake and external displays have not been validated. Results apply to this machine, these system builds and the listed execution paths; they do not establish automatic compatibility with future macOS updates.
+
+## History: candidate 23 and the 2026-11-11 public build
+
+The following is retained as history from the 512 MiB VRAM era with VCN disabled (candidate 23); it is **not the current baseline**.
+
+On 2026-11-11, rebuilds from pinned public dependencies and local inputs assembled 73 content files, 24 load entries and 16 Tahoe kernel patches. All four SSDTs matched the machine's originals byte-for-byte; x86_64, dependency order and OpenCore 1.0.5 `ocvalidate` passed. Bluetooth native / ASan / UBSan checks and 28 upstream Wi-Fi userspace scenarios passed; the optional UMA tool passed its existing entry tests and x86_64 UEFI build.
+
+Candidate 23 changed only the GPU binary and boot configuration to add a controllable combined-region mode, retaining the previous render-command staging implementation. Successful native allocations kept their original result; on native failure with the fallback switches enabled, Apple's native type 2 allocator assembled fragments across the full range. No kernel imports were added; VCN remained disabled.
 
 | Check type | Result | What it establishes |
 |---|---|---|
@@ -38,21 +78,4 @@ This iteration changes the GPU binary and boot configuration to add a controllab
 
 Accumulated GPU memory reclamation wait was 131.693 ms for the five-application round and 68.067 ms for the Finder / Safari round. GPU recovery count was 0 in both. These are cumulative counters for each stage, not per-frame stutter durations. Pages, warm-up and time since boot differed from the previous candidate, so these measurements do not yield a controlled improvement percentage or FPS.
 
-The user reported, “It seems a little smoother? At least the stuttering isn't as bad.” This supports an uncertain partial subjective improvement, not a claim that Safari stutter is fixed. Complete candidate 22 recovery materials were verified and retained, but a 23 → 22 rollback was not executed in this iteration.
-
-## Other feature scopes
-
-Manual audio, trackpad and Bluetooth checks were performed on 2026-11-09. The candidate 23 run rechecked the GPU, internal display, Wi-Fi, battery status and fastfetch; it did not repeat all manual checks for those three features.
-
-| Feature | Tested scope | Still unverified |
-|---|---|---|
-| Display / battery | 2560 × 1600, 1280 × 800 HiDPI, 120 Hz; current 512 MiB VRAM, charge level and AC status read correctly | Brightness control, battery life and complete power management |
-| Wi-Fi | System UI connection, loaded drivers and successful HTTPS requests; candidate 23's final HTTPS request returned 200 | Dedicated checks for saved networks, automatic reconnection and sleep/wake |
-| Audio / video playback | Built-in speakers and audio output engine worked; the user confirmed at least 30 seconds of continuous Bilibili playback with sound in Safari | Microphone recording and headphone switching; VCN hardware codecs remain disabled |
-| Trackpad | Movement, mechanical clicks, tap-to-click, two-finger right-click and two-/three-finger gestures | Every gesture in every application and long-term stability |
-| Bluetooth | The 25G332 readiness patch was active; S1 pairing succeeded, encryption was enabled and a BLE HID device was created. Movement, buttons, scrolling and reconnection after the mouse was powered off passed short checks of at least 1 minute | Bluetooth headphones, other peripherals, high-throughput BLE, sleep and long-term stability |
-| Camera / fingerprint | Hardware IDs identified | Functional validation; Touch ID is not listed as supported |
-
-The full upstream test suite, complete machine validation, long-duration workloads, sleep/wake and external displays have not been validated. Results apply to this machine, these system builds and the listed execution paths; they do not establish automatic compatibility with future macOS updates.
-
-See [local progress and upstream sources](components.en.md) for attribution and the pinned GPU reference revision. Foundational driver capabilities come from upstream; machine validation and local experimental changes are recorded separately.
+See [component and configuration sources](components.en.md) for attribution and the pinned GPU reference revision. Foundational driver capabilities come from upstream; machine validation and local experimental changes are recorded separately.

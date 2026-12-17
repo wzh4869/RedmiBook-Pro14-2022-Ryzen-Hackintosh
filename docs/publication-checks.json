@@ -1,8 +1,25 @@
 {
-  "date": "2026-11-11",
+  "date": "2026-12-17",
   "controller": "Apple Silicon build host",
-  "efi_content_files": 73,
-  "kernel_add_entries": 24,
+  "baseline": "Tahoe 26.7.2 / 25G332, MacPro7,1, GPU candidate 32 VTrimZeroFloor, P1111 UMA 2 GiB",
+  "inputs": {
+    "pinned_dependencies_verified": 13,
+    "github_actions_artifacts_authenticated": [
+      "Lilu 1.7.3 run 40272911977",
+      "VoodooI2C 2.9.1 run 44008802131"
+    ],
+    "compat_archives_verified": 3,
+    "realtek_bluetooth_firmware": {
+      "source_repository": "yan-ad/bt-realtek",
+      "source_commit": "22e501a8a0a7aba8bb4e594bc6f40b1a67391af9",
+      "source_files_identical_to_1_0_2_cache": 44,
+      "built_locally": true,
+      "byte_identity_with_old_release_claimed": false
+    },
+    "realtek_bluetooth_compat_byte_identity_claimed": false
+  },
+  "efi_content_files": 84,
+  "kernel_add_entries": 26,
   "active_kernel_patches": 16,
   "acpi_byte_identity": {
     "SSDT-CPUR.aml": true,
@@ -10,12 +27,60 @@
     "SSDT-PNLF.aml": true,
     "SSDT-EC-USBX.aml": true
   },
-  "ocvalidate": "passed",
+  "ocvalidate": "passed (OpenCore 1.0.8: No issues found)",
   "x86_64_dependency_order": "passed",
-  "generated_vbios_matches_original": true,
+  "generated_vbios_matches_candidate32_injection": true,
   "public_template_matches_documented_changes": true,
-  "gpu_candidate23_binary_identity": true,
-  "wifi_core_front_binary_identity": true,
+  "compared_with_candidate32": {
+    "candidate32_content_files": 87,
+    "omitted_by_public_package": [
+      "OC/Drivers/RmbMemoryProbe.efi",
+      "OC/Kexts/GoodixUSBProbe.kext",
+      "OC/Kexts/RembrandtGfx.kext (Darwin 24 inactive)"
+    ],
+    "public_only_files": [
+      "re-signed VoodooPS2Controller.kext CodeResources",
+      "re-signed VoodooPS2Keyboard.kext CodeResources"
+    ],
+    "rebuilt_binaries_not_claimed_identical": [
+      "RealtekBluetoothCompat.kext",
+      "RealtekBluetoothFirmware.kext"
+    ],
+    "fetched_wifi_core_front_broadtek_owly_identity": true,
+    "fetched_lilu_voodooi2c_ps2_simplehda_binaries_identity": true
+  },
+  "gpu_repository": {
+    "commit": "4ac3e05b1436444de3ed554a1f38d2a989087844",
+    "candidate": 32,
+    "profile": "VTrimZeroFloor",
+    "public_source_files": 33,
+    "offline_rebuild": "code and data match candidate 32; 17-byte LC_UUID/header checksum difference"
+  },
   "bluetooth_generated_page_identity": true,
-  "runtime": "Not installed or booted during publication preparation"
+  "runtime": "No new RedmiBook install, EFI replacement, reboot or hardware acceptance during this sync; live machine continues on candidate 32 with P1111 UMA 2G",
+  "hardware_validation_date": "2026-12-17",
+  "hardware_validation": {
+    "enabled_efi_files_verified": "87/87",
+    "internal_esp_written": false,
+    "nvram_reset": false,
+    "startup_probe_passed": true,
+    "vram_churn_rounds": 240,
+    "vram_churn_failures": 0,
+    "uma_2g_lockscreen_peak_calls": 40,
+    "uma_2g_lockscreen_failures": 0,
+    "uma_2g_lockscreen_gpu_free_min_mib": 906.7,
+    "edge_heavy_load_large_failures": 3581,
+    "edge_heavy_load_hopeless_retries": 2772,
+    "edge_heavy_load_gpu_in_use_max_mib": 2030.4,
+    "edge_heavy_load_gpu_free_min_mib": 17.1,
+    "system_recovery_count": 0,
+    "playback_4k_healthy": true,
+    "playback_8k_resolved": false
+  },
+  "optional_local_packages_not_applied": [
+    "candidate 34 (64 KiB fragmentation retry)",
+    "AirPort_RTW89 0.8.0-BETA",
+    "unmerged PR #29 wake experiment",
+    "AV1 reference-reclamation package"
+  ]
 }

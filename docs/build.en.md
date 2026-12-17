@@ -6,15 +6,16 @@ This workflow rebuilds the machine's Tahoe 25G332 configuration into local `buil
 
 ## 1. Tools and repositories
 
-Use an Intel or Apple Silicon Mac with Python 3.10 or newer, Git, Xcode Command Line Tools and `iasl`. Wi-Fi builds execute x86_64 tests, so Apple Silicon also needs working Rosetta. Obtain `iasl` from [ACPICA](https://github.com/acpica/acpica/releases) or the Homebrew `acpica` package.
+Use an Intel or Apple Silicon Mac with Python 3.10 or newer, Git, Xcode Command Line Tools (including `make` and the macOS SDK) and `iasl`. Obtain `iasl` from [ACPICA](https://github.com/acpica/acpica/releases) or the Homebrew `acpica` package.
 
 ```sh
 git clone https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh.git
 git clone https://github.com/wzh4869/Radeon-680M-Hackintosh.git
 cd RedmiBook-Pro14-2022-Ryzen-Hackintosh
-git -C ../Radeon-680M-Hackintosh checkout --detach a34b37d2839dff3223315188dad7851ca58060d7
+git -C ../Radeon-680M-Hackintosh checkout --detach 4ac3e05b1436444de3ed554a1f38d2a989087844
 python3 --version
 xcrun --find clang
+make --version
 iasl -v
 ```
 
@@ -26,7 +27,13 @@ Keep the repositories under the same parent directory. The pinned graphics commi
 python3 scripts/fetch_inputs.py
 ```
 
-The script downloads pinned OpenCore 1.0.5 DEBUG, Lilu, VirtualSMC, input, audio and Bluetooth firmware-loader packages, verifies SHA-256 and arranges them under `build/inputs/`. Versions and links are listed in [component sources](components.en.md) and the [lock file](../sources.lock.json).
+The script downloads pinned OpenCore 1.0.8 DEBUG, VirtualSMC, input, audio, AirPort_RTW89 0.7.1-BETA and other packages, verifies SHA-256 and arranges them under `build/inputs/`. Versions, commits and links are listed in [component sources](components.en.md) and the [lock file](../sources.lock.json).
+
+Three items need special notes:
+
+- **Lilu 1.7.3 and VoodooI2C 2.9.1** come from GitHub Actions artifacts built at pinned upstream commits, not releases. The script needs `GITHUB_TOKEN`, `GH_TOKEN` or a logged-in `gh auth token`. Actions artifacts normally expire after about 90 days; if expired or unauthorised, the script reports an error. Build from the pinned upstream source yourself or update the lock file. This repository publishes no prebuilt kexts.
+- **AirPort_RTW89 0.7.1-BETA** uses the official release ZIP: top-level `AirPort_RTW89.kext` (with nested `AirPortRTW89Front.kext`), top-level `BroadTek.kext`, and `OwlyAirLinkBridge.kext` nested only inside Core. The script copies Owly to top-level `build/inputs/OwlyAirLinkBridge.kext`, following the upstream installer.
+- **RealtekBluetoothFirmware 1.0.2** is no longer available from its original upstream account. The script downloads the source archive of pinned commit `22e501a8` from the mirror `yan-ad/bt-realtek` (verified byte-identical across all 44 files with the cached 1.0.2 source) and runs `make` locally to produce `build/inputs/RealtekBluetoothFirmware.kext`. The rebuilt binary is not claimed to be byte-identical to the old release.
 
 Wi-Fi also needs these three compatibility archives. Open the links and save the ZIPs in `build/downloads/`, retaining their filenames:
 
@@ -68,11 +75,11 @@ Transfer that file to `private/VFCT` in the build repository, then run:
 python3 scripts/prepare_vbios.py --vfct private/VFCT
 ```
 
-The output is `private/680m.rom`. The script retains the upstream extraction method, creates the injected PCI 73ff copy and 512 MiB / 128-bit tables, and checks the checksum. It does not flash the BIOS or increase the actual firmware reservation. This workflow covers the fixed 512 MiB configuration in the hardware table.
+The output is `private/680m.rom`. The script retains the upstream extraction method, creates the injected PCI 73ff copy and 512 MiB / 128-bit table, and checks the checksum. Candidate 32 on this machine also uses this 512 MiB / 128-bit injected table. The actual 2 GiB VRAM comes from the P1111 BIOS UMA menu; the script does not flash the BIOS or change UMA or firmware reservations. Without UMA 2G, do not treat this table as VRAM expansion. This workflow validates the combination of P1111 UMA 2G plus the 512 MiB / 128-bit injected table.
 
 ## 4. Build graphics
 
-Follow the [GPU build guide](https://github.com/wzh4869/Radeon-680M-Hackintosh/blob/a34b37d2839dff3223315188dad7851ca58060d7/docs/build.en.md): extract Metal input from your own 25G332 system, supply matching yellow_carp firmware and build. The result should be:
+Follow the [GPU build guide](https://github.com/wzh4869/Radeon-680M-Hackintosh/blob/4ac3e05b1436444de3ed554a1f38d2a989087844/docs/build.en.md): extract Metal input from your own 25G332 system, supply matching yellow_carp firmware and build. That commit publishes candidate 32 (`VTrimZeroFloor`) source. The result should be:
 
 ```text
 ../Radeon-680M-Hackintosh/build/RembrandtGfx/RembrandtGfx.kext
@@ -80,7 +87,7 @@ Follow the [GPU build guide](https://github.com/wzh4869/Radeon-680M-Hackintosh/b
 
 You may build on another Mac, but the system inputs must come from the target version. The driver matches the recorded 25G332 bytes; compatibility after a macOS update is not established.
 
-## 5. Build Bluetooth and Wi-Fi
+## 5. Build Bluetooth
 
 Use the [Bluetooth guide](../bluetooth/README.en.md) to obtain pinned SDK / Lilu dependencies and your own 25G332 `bluetoothd`, then build. Its output is:
 
@@ -88,17 +95,7 @@ Use the [Bluetooth guide](../bluetooth/README.en.md) to obtain pinned SDK / Lilu
 bluetooth/build/RealtekBluetoothCompat.kext
 ```
 
-Prepare a local KDK as described in the [Wi-Fi guide](../wifi/README.en.md), then run:
-
-```sh
-python3 wifi/build.py \
-  --kdk "/path/to/KDK_15.8.1_24H32.kdk/System/Library" \
-  --compat-kexts build/inputs \
-  --jobs 4
-ditto wifi/build/AirPort_RTW89.kext build/inputs/AirPort_RTW89.kext
-```
-
-Replace the KDK path with its location on your Mac. This retains the 24H32 offline symbol check used by the previous build; it does not establish the full Tahoe ABI. Connectivity on 25G332 comes from earlier hardware testing. Front is a plugin inside Core and receives an explicit OpenCore entry.
+Wi-Fi needs no further local build: `fetch_inputs.py` already places the official 0.7.1-BETA `AirPort_RTW89.kext`, `BroadTek.kext` and top-level `OwlyAirLinkBridge.kext` in `build/inputs/`, including nested `AirPortRTW89Front.kext`. The `build.py` and patch in `wifi/` are historical PR #11 build records from the 0.7.0 era; **do not** use them to overwrite `build/inputs/AirPort_RTW89.kext`.
 
 ## 6. Assemble and validate EFI
 
@@ -114,18 +111,18 @@ python3 scripts/assemble_efi.py \
   --iasl "$(command -v iasl)"
 ```
 
-Successful output is `build/EFI/` and `build/EFI-manifest.json`. The script compiles four SSDTs, adds your identity and VBIOS, checks enabled files, x86_64 architecture and dependency order, and runs the matching `ocvalidate`. It does not mount or write an ESP.
+Successful output is `build/EFI/` and `build/EFI-manifest.json`. The script compiles four SSDTs, adds your identity and VBIOS, checks enabled files, x86_64 architecture and dependency order, and runs OpenCore 1.0.8 `ocvalidate`. It does not mount or write an ESP.
 
 An existing output directory is refused. Add `--output build/EFI-next` for another build while retaining the previous result. Missing inputs are reported by filename.
 
-The configuration source is [config.template.plist](../efi/config.template.plist). It keeps the current active patches and boot arguments, removing inactive Darwin 24 entries and the optional UMA logging driver. The actual graphics injection path is `PciRoot(0x1)/Pci(0x8,0x1)/Pci(0x0,0x0)`; do not copy GPD's root 0 path. Details are in [component and configuration notes](components.en.md).
+The configuration source is [config.template.plist](../efi/config.template.plist), derived from the actual candidate 32 configuration. It keeps 26 enabled kernel load entries, 16 active Tahoe patches, four SSDTs and the current boot arguments; blanks personal identity and removes machine VBIOS; removes the inactive Darwin 24 GPU entry and 15 Darwin 24 patches; and omits the optional UMA logging driver `RmbMemoryProbe.efi` and the local `GoodixUSBProbe.kext` USB descriptor probe (source not published and not part of documented features). See [component and configuration notes](components.en.md) for exact differences and all boot arguments.
 
 ## 7. Trial from a spare USB
 
 Keep a complete working EFI and its bootable USB entry. Copy the generated `EFI` folder to the FAT32 EFI partition of another spare USB, preserving your only working EFI. Disk selection remains a manual step: check the device model and capacity before copying.
 
-Choose the spare USB in the firmware boot menu. After reaching the desktop, check the display, keyboard, trackpad and Wi-Fi, then run the [GPU tools](https://github.com/wzh4869/Radeon-680M-Hackintosh/blob/a34b37d2839dff3223315188dad7851ca58060d7/tools/README.en.md). GPU success should print `passed: true`. Test Bluetooth pairing and input with your own peripheral.
+Choose the spare USB in the firmware boot menu. After reaching the desktop, check the display, keyboard, trackpad and Wi-Fi, then run the [GPU tools](https://github.com/wzh4869/Radeon-680M-Hackintosh/blob/4ac3e05b1436444de3ed554a1f38d2a989087844/tools/README.en.md). GPU success should print `passed: true`. Test Bluetooth pairing and input with your own peripheral.
 
-If boot fails or new problems appear, choose the original working USB in the firmware menu. Restore the complete original EFI to the test device when needed; replacing only one kext can leave mismatched configuration. The newly assembled package has not been booted again on the RedmiBook. Build validation and historical hardware validation are separate results.
+If boot fails or new problems appear, choose the original working USB in the firmware menu. Restore the complete original EFI to the test device when needed; replacing only one kext can leave mismatched configuration. This public repository sync did not boot the RedmiBook again; the machine still runs candidate 32. Build validation and historical hardware validation are separate results.
 
-Sleep, external displays and hardware video have not been accepted. Keep `-rmbvcn` disabled. The retained `-rmbvcnprep` argument only prepares the experiment; it does not enable hardware video.
+The current target is 4K video playback: candidate 32 enables `-rmbmmadm -rmbvcn -rmbshared8g`, 4K hardware-decoded playback works, and the system AV1 plugin is installed separately outside this repository. 8K pressure, sleep/wake, external displays, long-duration or 4K encoding and DRM have not been accepted.
