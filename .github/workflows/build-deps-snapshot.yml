@@ -1,0 +1,321 @@
+name: Build Dependency Snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag for the pinned dependency snapshot"
+        required: true
+        type: string
+        default: "deps-snapshot-202612"
+      overwrite:
+        description: "Overwrite an existing release tag (use with caution; breaks pinned SHA-256s)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  LILU_REPO: acidanthera/Lilu
+  LILU_COMMIT: 0249c3a918c68a43891350f35fded615b1575776
+  VOODOOI2C_REPO: VoodooI2C/VoodooI2C
+  VOODOOI2C_COMMIT: 927797d4fcf5aaf2f4ccddd3daafd93f53d3adbf
+  MACKERNELSDK_COMMIT: 3f750085caa17ec3a7880f11c11bf4f48cd6a164
+  OCBUILD_COMMIT: cdf168d7f0fa69e3b8fec108e76dd91885938c14
+  VOODOOINPUT_COMMIT: d897813718c2ef9ad143b6a86240fe52dcb1693e
+
+jobs:
+  build-lilu:
+    name: Build Lilu 1.7.3 (0249c3a9)
+    runs-on: macos-latest
+    env:
+      PROJECT_TYPE: KEXT
+      ACID32: "1"
+      JOB_TYPE: BUILD
+    steps:
+      - name: Checkout Lilu
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.LILU_REPO }}
+          ref: ${{ env.LILU_COMMIT }}
+          path: lilu
+
+      - name: Checkout MacKernelSDK
+        uses: actions/checkout@v4
+        with:
+          repository: acidanthera/MacKernelSDK
+          ref: ${{ env.MACKERNELSDK_COMMIT }}
+          path: lilu/MacKernelSDK
+
+      - name: CI Bootstrap
+        working-directory: lilu
+        run: |
+          src=$(/usr/bin/curl -Lfs "https://raw.githubusercontent.com/acidanthera/ocbuild/${OCBUILD_COMMIT}/ci-bootstrap.sh") && eval "$src" || exit 1
+
+      - name: Build Lilu Release
+        working-directory: lilu
+        run: xcodebuild -jobs 1 -arch x86_64 -arch ACID32 -configuration Release
+
+      - name: Stage and verify Lilu snapshot
+        run: |
+          set -euo pipefail
+          mkdir -p staged verify-lilu
+          shopt -s nullglob
+          zips=(lilu/build/Release/Lilu-*-RELEASE.zip)
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "Expected exactly 1 Lilu Release zip, found ${#zips[@]}: ${zips[*]:-none}" >&2
+            exit 1
+          fi
+          asset="Lilu-1.7.3-0249c3a9-RELEASE.zip"
+          cp "${zips[0]}" "staged/${asset}"
+          cp lilu/LICENSE.txt staged/LICENSE-Lilu.txt
+
+          unzip -q "staged/${asset}" -d verify-lilu
+          kext="verify-lilu/Lilu.kext"
+          bin="${kext}/Contents/MacOS/Lilu"
+          test -f "${bin}"
+          info_file=$(file "${bin}")
+          echo "${info_file}"
+          echo "${info_file}" | grep -q "x86_64"
+          ver=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${kext}/Contents/Info.plist")
+          test "${ver}" = "1.7.3"
+
+          sha=$(shasum -a 256 "staged/${asset}" | awk '{print $1}')
+          os_ver=$(sw_vers -productVersion)
+          os_build=$(sw_vers -buildVersion)
+          xcode_ver=$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')
+          python3 - "${asset}" "${sha}" "${ver}" "${os_ver}" "${os_build}" "${xcode_ver}" <<'PY'
+          import json, os, sys
+          asset, sha, ver, os_ver, os_build, xcode_ver = sys.argv[1:]
+          meta = {
+              "repository": os.environ["LILU_REPO"],
+              "commit": os.environ["LILU_COMMIT"],
+              "license": "BSD-3-Clause",
+              "asset": asset,
+              "sha256": sha,
+              "bundle_short_version": ver,
+              "mackernelsdk_commit": os.environ["MACKERNELSDK_COMMIT"],
+              "ocbuild_commit": os.environ["OCBUILD_COMMIT"],
+              "macos_version": f"{os_ver} ({os_build})",
+              "xcode": xcode_ver,
+          }
+          with open("staged/lilu-meta.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Upload staged Lilu artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lilu-staged
+          path: staged/
+          if-no-files-found: error
+
+  build-voodooi2c:
+    name: Build VoodooI2C 2.9.1 (927797d4)
+    runs-on: macos-latest
+    env:
+      PROJECT_TYPE: KEXT
+      JOB_TYPE: BUILD
+    steps:
+      - name: Checkout VoodooI2C
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.VOODOOI2C_REPO }}
+          ref: ${{ env.VOODOOI2C_COMMIT }}
+          submodules: recursive
+          fetch-depth: 0
+          path: voodooi2c
+
+      - name: Checkout MacKernelSDK
+        uses: actions/checkout@v4
+        with:
+          repository: acidanthera/MacKernelSDK
+          ref: ${{ env.MACKERNELSDK_COMMIT }}
+          path: voodooi2c/MacKernelSDK
+
+      - name: CI Bootstrap
+        working-directory: voodooi2c
+        run: |
+          src=$(/usr/bin/curl -Lfs "https://raw.githubusercontent.com/acidanthera/ocbuild/${OCBUILD_COMMIT}/ci-bootstrap.sh") && eval "$src" || exit 1
+
+      - name: VoodooInput Bootstrap
+        working-directory: voodooi2c
+        run: |
+          src=$(/usr/bin/curl -Lfs "https://raw.githubusercontent.com/acidanthera/VoodooInput/${VOODOOINPUT_COMMIT}/VoodooInput/Scripts/bootstrap.sh") && eval "$src" && mv VoodooInput Dependencies
+
+      - name: Fetch tags
+        working-directory: voodooi2c
+        run: git fetch --tags --recurse-submodules=no
+
+      - name: Build VoodooI2C Release
+        working-directory: voodooi2c
+        run: xcodebuild -workspace VoodooI2C.xcworkspace -scheme VoodooI2C -derivedDataPath build -jobs 1 -configuration Release
+
+      - name: Stage and verify VoodooI2C snapshot
+        run: |
+          set -euo pipefail
+          mkdir -p staged verify-i2c
+          shopt -s nullglob
+          zips=(voodooi2c/build/Build/Products/Release/VoodooI2C-*-RELEASE.zip)
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "Expected exactly 1 VoodooI2C Release zip, found ${#zips[@]}: ${zips[*]:-none}" >&2
+            exit 1
+          fi
+          asset="VoodooI2C-2.9.1-927797d4-RELEASE.zip"
+          cp "${zips[0]}" "staged/${asset}"
+          cp voodooi2c/LICENSE.txt staged/LICENSE-VoodooI2C.txt
+
+          unzip -q "staged/${asset}" -d verify-i2c
+          for rel in \
+            "VoodooI2C.kext/Contents/MacOS/VoodooI2C" \
+            "VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/MacOS/VoodooGPIO" \
+            "VoodooI2C.kext/Contents/PlugIns/VoodooI2CServices.kext/Contents/MacOS/VoodooI2CServices" \
+            "VoodooI2C.kext/Contents/PlugIns/VoodooInput.kext/Contents/MacOS/VoodooInput" \
+            "VoodooI2CHID.kext/Contents/MacOS/VoodooI2CHID"; do
+            path="verify-i2c/${rel}"
+            test -f "${path}"
+            info_file=$(file "${path}")
+            echo "${info_file}"
+            echo "${info_file}" | grep -q "x86_64"
+          done
+
+          ver=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' verify-i2c/VoodooI2C.kext/Contents/Info.plist)
+          test "${ver}" = "2.9.1"
+          hid_ver=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' verify-i2c/VoodooI2CHID.kext/Contents/Info.plist)
+          submodules=$(git -C voodooi2c submodule status --recursive)
+          sha=$(shasum -a 256 "staged/${asset}" | awk '{print $1}')
+          os_ver=$(sw_vers -productVersion)
+          os_build=$(sw_vers -buildVersion)
+          xcode_ver=$(xcodebuild -version | tr '\n' ' ' | sed 's/ *$//')
+          python3 - "${asset}" "${sha}" "${ver}" "${hid_ver}" "${os_ver}" "${os_build}" "${xcode_ver}" "${submodules}" <<'PY'
+          import json, os, sys
+          asset, sha, ver, hid_ver, os_ver, os_build, xcode_ver, submodules = sys.argv[1:]
+          meta = {
+              "repository": os.environ["VOODOOI2C_REPO"],
+              "commit": os.environ["VOODOOI2C_COMMIT"],
+              "license": "GPL-3.0",
+              "asset": asset,
+              "sha256": sha,
+              "bundle_short_version": ver,
+              "voodooi2chid_short_version": hid_ver,
+              "submodules": [line.strip() for line in submodules.splitlines() if line.strip()],
+              "mackernelsdk_commit": os.environ["MACKERNELSDK_COMMIT"],
+              "ocbuild_commit": os.environ["OCBUILD_COMMIT"],
+              "voodooinput_bootstrap_commit": os.environ["VOODOOINPUT_COMMIT"],
+              "macos_version": f"{os_ver} ({os_build})",
+              "xcode": xcode_ver,
+          }
+          with open("staged/voodooi2c-meta.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Upload staged VoodooI2C artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: voodooi2c-staged
+          path: staged/
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish dependency snapshot release
+    runs-on: ubuntu-latest
+    needs: [build-lilu, build-voodooi2c]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      OVERWRITE: ${{ inputs.overwrite }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TARGET_SHA: ${{ github.sha }}
+    steps:
+      - name: Download Lilu staged artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lilu-staged
+          path: release-assets
+
+      - name: Download VoodooI2C staged artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: voodooi2c-staged
+          path: release-assets
+
+      - name: Generate provenance, checksums, and release notes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          assets = Path("release-assets")
+          lilu_meta = json.loads((assets / "lilu-meta.json").read_text(encoding="utf-8"))
+          i2c_meta = json.loads((assets / "voodooi2c-meta.json").read_text(encoding="utf-8"))
+          provenance = {
+              "release_tag": os.environ["RELEASE_TAG"],
+              "built_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "workflow": ".github/workflows/build-deps-snapshot.yml",
+              "workflow_run_url": os.environ["RUN_URL"],
+              "artifacts": {
+                  "Lilu": lilu_meta,
+                  "VoodooI2C": i2c_meta,
+              },
+              "note": (
+                  "Source-built snapshots of pinned open-source upstream commits archived "
+                  "so builds do not depend on expiring 90-day GitHub Actions artifacts. "
+                  "Binaries are not claimed byte-identical to earlier upstream CI artifacts."
+              ),
+          }
+          (assets / "PROVENANCE.json").write_text(
+              json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
+          )
+          (assets / "lilu-meta.json").unlink()
+          (assets / "voodooi2c-meta.json").unlink()
+          PY
+
+          (
+            cd release-assets
+            sha256sum \
+              Lilu-1.7.3-0249c3a9-RELEASE.zip \
+              VoodooI2C-2.9.1-927797d4-RELEASE.zip \
+              LICENSE-Lilu.txt \
+              LICENSE-VoodooI2C.txt \
+              PROVENANCE.json \
+              > SHA256SUMS.txt
+          )
+          cat release-assets/SHA256SUMS.txt
+
+          cat > release-notes.md <<EOF
+          Source-built snapshots of pinned open-source upstream dependencies used by \`sources.lock.json\`, archived as permanent GitHub Release assets because upstream GitHub Actions artifacts expire after 90 days.
+
+          | Dependency | Upstream Commit | License |
+          |---|---|---|
+          | Lilu 1.7.3 | [\`acidanthera/Lilu@0249c3a9\`](https://github.com/acidanthera/Lilu/commit/${LILU_COMMIT}) | BSD-3-Clause (\`LICENSE-Lilu.txt\`) |
+          | VoodooI2C 2.9.1 | [\`VoodooI2C/VoodooI2C@927797d4\`](https://github.com/VoodooI2C/VoodooI2C/commit/${VOODOOI2C_COMMIT}) | GPL-3.0 (\`LICENSE-VoodooI2C.txt\`) |
+
+          - Built via GitHub Actions: ${RUN_URL}
+          - Full build metadata, submodule commits, and tool versions: \`PROVENANCE.json\`
+          - Checksums: \`SHA256SUMS.txt\`
+          - These archives are freshly built from the pinned upstream commits and are not claimed byte-identical to earlier upstream CI artifacts.
+          EOF
+
+      - name: Create or update GitHub Release
+        run: |
+          set -euo pipefail
+          if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            if [ "${OVERWRITE}" != "true" ]; then
+              echo "Release ${RELEASE_TAG} already exists; refusing to overwrite without overwrite=true." >&2
+              exit 1
+            fi
+            gh release upload "${RELEASE_TAG}" release-assets/* --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release edit "${RELEASE_TAG}" --notes-file release-notes.md --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${RELEASE_TAG}" release-assets/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${TARGET_SHA}" \
+              --title "Pinned dependency snapshot (${RELEASE_TAG})" \
+              --notes-file release-notes.md
+          fi
