@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -73,12 +74,22 @@ def download(record, cache):
                     'run `gh auth login` or set GITHUB_TOKEN'
                 )
             print('Downloading', record['name'], '(GitHub Actions artifact)', flush=True)
-            fetch(record['url'], path, {
-                'User-Agent': 'RedmiBook-EFI-build',
-                'Accept': 'application/vnd.github+json',
-                'X-GitHub-Api-Version': '2022-11-28',
-                'Authorization': 'Bearer ' + token,
-            }, 300)
+            try:
+                fetch(record['url'], path, {
+                    'User-Agent': 'RedmiBook-EFI-build',
+                    'Accept': 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28',
+                    'Authorization': 'Bearer ' + token,
+                }, 300)
+            except urllib.error.HTTPError as exc:
+                if exc.code in (401, 403, 404, 410):
+                    raise ValueError(
+                        f"{record['name']} GitHub Actions artifact {record['artifact_id']} failed "
+                        f"with HTTP {exc.code}; upstream Actions artifacts normally expire after "
+                        f"90 days or require valid GitHub auth. Place the archive at {path} "
+                        f"(via --cache) or rebuild from pinned upstream source."
+                    ) from exc
+                raise
         else:
             print('Downloading', record['name'], flush=True)
             fetch(record['url'], path, {'User-Agent': 'RedmiBook-EFI-build'}, 120)

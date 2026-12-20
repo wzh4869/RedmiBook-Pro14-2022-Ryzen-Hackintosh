@@ -8,11 +8,11 @@
 
 在 Apple Silicon 构建机上，从公开依赖和本机输入重新走通了 `fetch_inputs.py`、`prepare_compat.py`、`assemble_efi.py` 全流程：
 
-- 下载并校验 13 个锁定依赖包（含需要 GitHub 认证的 Lilu、VoodooI2C Actions 产物）；RealtekBluetoothFirmware 由固定镜像源码提交 `22e501a8` 本地 `make` 编译，源码 44 个文件与旧 1.0.2 源码缓存逐字节一致。重新编译的二进制不承诺与旧 release 逐字节相同。
+- 下载并校验 13 个锁定依赖包（2026-12-20 起 `Lilu 1.7.3 (0249c3a9)` 与 `VoodooI2C 2.9.1 (927797d4)` 已迁移至本仓库永久 `deps-snapshot-202612` Release，免 GitHub 认证）；RealtekBluetoothFirmware 由固定镜像源码提交 `22e501a8` 本地 `make` 编译，源码 44 个文件与旧 1.0.2 源码缓存逐字节一致。重新编译的二进制不承诺与旧 release 或旧上游 CI 产物逐字节相同。
 - 3 个 OCLP Wi-Fi 兼容包按锁定归档哈希通过，装配的公开 EFI 为 84 个内容文件、26 个 `Kernel/Add` 加载项、16 条 Tahoe 内核补丁；四张重新编译的 SSDT 与当前实机候选 32 字节一致。
 - x86_64、依赖顺序和 OpenCore 1.0.8 `ocvalidate`（`No issues found`）通过；个人 VBIOS 的 512 MiB / 128-bit 注入结果与候选 32 机器注入副本一致。
 - 与实机候选 32 的 87 个文件相比，公开包省略了 `RmbMemoryProbe.efi`、`GoodixUSBProbe.kext` 和 Darwin 24 不加载的 `RembrandtGfx.kext`；装配流程只保留 PS/2 键盘插件、移除 IO80211FamilyLegacy 中的 Broadcom 插件并重新签名这两个 bundle，因此 PS/2 的 `CodeResources` 为重新生成；配置仅保留文档列出的脱敏与精简差异。
-- 抓取到的 AirPort_RTW89 Core、嵌套 Front、顶层与嵌套 Owly、BroadTek、Lilu、VoodooI2C / HID、SimpleHDA 和 PS/2 输入可执行文件与候选 32 对应版本一致；`RealtekBluetoothCompat.kext` 与重编的固件 kext 属于本地重建产物，不声明与实机二进制逐字节相同。
+- 抓取到的 AirPort_RTW89 Core、嵌套 Front、顶层与嵌套 Owly、BroadTek、SimpleHDA 和 PS/2 输入可执行文件与候选 32 对应版本一致；2026-12-20 的 `deps-snapshot-202612` Release 重建的 Lilu 与 VoodooI2C / HID 已核验版本、`x86_64` 架构和嵌套插件结构，但不声明与候选 32 实机上早期上游 CI 产物逐字节相同（实机未重装或替换）。`RealtekBluetoothCompat.kext` 与重编的固件 kext 同样为本地重建产物，不声明与实机二进制逐字节相同。
 - GPU 仓库固定提交 `4ac3e05b1436444de3ed554a1f38d2a989087844` 含 33 个公开源码文件；离线重建的代码与数据区与候选 32 一致，二进制仅存在 17 字节的 LC_UUID／头部校验差异。
 
 公开模板与候选 32 的差异已逐项做 plist 比较，完整记录见 [publication-checks.json](publication-checks.json)。本次同步没有在红米本上重新安装、替换 EFI、重启或验收；当前机器仍运行候选 32，P1111 UMA 2G，公开包的构建通过与实机启动验收是两项不同结果。

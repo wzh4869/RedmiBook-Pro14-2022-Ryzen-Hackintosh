@@ -7,11 +7,11 @@
 | 用途 | 版本与来源 |
 |---|---|
 | 显卡 | [Radeon-680M-Hackintosh `4ac3e05b`: 候选 32 `VTrimZeroFloor`](https://github.com/wzh4869/Radeon-680M-Hackintosh/tree/4ac3e05b1436444de3ed554a1f38d2a989087844) |
-| 引导 / 插件基础 | [OpenCore 1.0.8 DEBUG; Lilu 1.7.3 (CI 0249c3a9)](https://github.com/acidanthera/OpenCorePkg) / [Lilu run 40272911977](https://github.com/acidanthera/Lilu/actions/runs/40272911977) |
+| 引导 / 插件基础 | [OpenCore 1.0.8 DEBUG](https://github.com/acidanthera/OpenCorePkg) / [Lilu 1.7.3 (源码快照 0249c3a9)](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612)（[run 50634226787](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/actions/runs/50634226787)） |
 | AMD 内核 | [AMD Vanilla + local 25G332 match](https://github.com/AMD-OSX/AMD_Vanilla) |
 | SMC / 电池 | [VirtualSMC 1.3.8 / SMCBatteryManager](https://github.com/acidanthera/VirtualSMC) |
 | 音频 | [AppleALC 1.9.8 + SimpleHDA 1.0.2; CX11880 layout 15](https://github.com/acidanthera/AppleALC) / [upstream](https://github.com/laobamac/SimpleHDA) |
-| I2C 输入 | [VoodooI2C 2.9.1 (CI 927797d4) / VoodooI2CHID](https://github.com/VoodooI2C/VoodooI2C/actions/runs/44008802131) |
+| I2C 输入 | [VoodooI2C 2.9.1 (源码快照 927797d4) / VoodooI2CHID](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612)（[run 50634226787](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/actions/runs/50634226787)） |
 | PS/2 输入 | [VoodooPS2Controller 2.3.7; keyboard plugin](https://github.com/acidanthera/VoodooPS2) |
 | 蓝牙 | [BlueToolFixup 2.7.2](https://github.com/acidanthera/BrcmPatchRAM) / [RealtekBluetoothFirmware 1.0.2 源码提交 22e501a8](https://github.com/yan-ad/bt-realtek/tree/22e501a8a0a7aba8bb4e594bc6f40b1a67391af9)（本地编译）/ [local Ready fix](../bluetooth/README.md)（已合入上游 [RealtekBluetoothCompat PR #3](https://github.com/tanner02/RealtekBluetoothCompat/pull/3) `f510a5cf`） |
 | 原生 Wi-Fi | [AirPort_RTW89 0.7.1-BETA 官方 release](https://github.com/FranciumOS-org/AirPort_RTW89/releases/tag/v0.7.1-BETA)（commit `9470f4ea`）：`AirPort_RTW89.kext`（含嵌套 Front）、`BroadTek.kext` 0.3.0、`OwlyAirLinkBridge.kext` 0.1.0 |
@@ -20,7 +20,7 @@
 | 存储 / USB 共享 | [NVMeFix 1.1.3 / HoRNDIS rel9.3 (bundle 9.2)](https://github.com/acidanthera/NVMeFix) / [upstream](https://github.com/TomHeaven/HoRNDIS) |
 | AMD MCE 匹配 | [AppleMCEReporterDisabler 1.2, codeless XLNC personalities](https://github.com/mikigal/ryzen-hackintosh/tree/5a1fe91a142497b994b0b9af074135207dc4043b) |
 
-版本锁定与下载哈希见 [sources.lock.json](../sources.lock.json)。Lilu 与 VoodooI2C 使用 GitHub Actions 构建产物，需要 GitHub 认证且可能过期；RealtekBluetoothFirmware 的 1.0.2 原上游账号已不可用，锁文件改为从镜像的固定源码提交本地编译。上游 Wi-Fi 0.8.0-BETA、未合并 PR #29 以及 GPU 候选 34 仅做过本地离线评估，未应用到当前基线。
+版本锁定与下载哈希见 [sources.lock.json](../sources.lock.json)。Lilu 与 VoodooI2C 已改为从本仓库永久 [`deps-snapshot-202612`](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) Release 下载（按锁定上游提交源码构建，免 GitHub 登录、无 90 天过期风险）；RealtekBluetoothFirmware 的 1.0.2 原上游账号已不可用，锁文件改为从镜像的固定源码提交本地编译。上游 Wi-Fi 0.8.0-BETA、未合并 PR #29 以及 GPU 候选 34 仅做过本地离线评估，未应用到当前基线。
 
 ## 配置与正在运行的 EFI 有哪些差异
 

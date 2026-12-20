@@ -1,13 +1,20 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-20",
   "controller": "Apple Silicon build host",
   "baseline": "Tahoe 26.7.2 / 25G332, MacPro7,1, GPU candidate 32 VTrimZeroFloor, P1111 UMA 2 GiB",
   "inputs": {
     "pinned_dependencies_verified": 13,
-    "github_actions_artifacts_authenticated": [
-      "Lilu 1.7.3 run 40272911977",
-      "VoodooI2C 2.9.1 run 44008802131"
-    ],
+    "source_built_release_snapshots": {
+      "release_tag": "deps-snapshot-202612",
+      "workflow_run_url": "https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/actions/runs/50634226787",
+      "auth_required": false,
+      "anonymous_fetch_verified": true,
+      "byte_identity_with_old_ci_artifact_claimed": false,
+      "packages": [
+        "Lilu 1.7.3 (0249c3a9)",
+        "VoodooI2C 2.9.1 (927797d4)"
+      ]
+    },
     "compat_archives_verified": 3,
     "realtek_bluetooth_firmware": {
       "source_repository": "yan-ad/bt-realtek",

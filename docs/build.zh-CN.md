@@ -31,7 +31,7 @@ python3 scripts/fetch_inputs.py
 
 其中有三项需要特别说明：
 
-- **Lilu 1.7.3 与 VoodooI2C 2.9.1** 来自各自上游仓库固定提交的 GitHub Actions 构建产物（不是 release）。脚本需要 `GITHUB_TOKEN`、`GH_TOKEN` 或已登录的 `gh auth token`；Actions 产物通常约 90 天过期，若已过期或没有权限，脚本会报错。请按锁定提交在上游源码中自行构建，或更新锁文件。本仓库不发布预编译 kext。
+- **Lilu 1.7.3 与 VoodooI2C 2.9.1** 来自本仓库永久归档的 [`deps-snapshot-202612`](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) GitHub Release（由 `.github/workflows/build-deps-snapshot.yml` 按锁定上游提交 `0249c3a9` 与 `927797d4` 源码构建，含上游许可证与 `PROVENANCE.json`）。下载**无需登录 GitHub**，不会像上游 Actions 产物一样在 90 天后过期；Git 源码树本身仍不包含任何预编译 kext。重新构建的二进制不声明与旧上游 CI 产物逐字节一致。
 - **AirPort_RTW89 0.7.1-BETA** 使用官方 release ZIP，包含顶层 `AirPort_RTW89.kext`（内部嵌套 `AirPortRTW89Front.kext`）、顶层 `BroadTek.kext`，以及仅嵌套在 Core 内的 `OwlyAirLinkBridge.kext`。脚本按上游安装方式把 Owly 复制到顶层 `build/inputs/OwlyAirLinkBridge.kext`。
 - **RealtekBluetoothFirmware 1.0.2** 的原上游账号已不可用；脚本下载镜像仓库 `yan-ad/bt-realtek` 中固定提交 `22e501a8` 的源码归档（已核对与 1.0.2 缓存源码的 44 个文件逐字节一致），在本地运行 `make` 编译出 `build/inputs/RealtekBluetoothFirmware.kext`。重新编译的二进制不承诺与旧 release 逐字节相同。
 

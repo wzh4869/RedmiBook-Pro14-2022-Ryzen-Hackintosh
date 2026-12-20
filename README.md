@@ -46,4 +46,4 @@ RedmiBook Pro 14 2022 锐龙版的 macOS 配置、机型补丁和构建工具。
 
 ## 许可证
 
-本仓库原创代码与文档采用 [GPL-2.0](LICENSE)。派生代码保留原作者声明，第三方组件按各自许可证使用。构建产物、Apple 系统文件、固件、个人身份和原始机器日志不随仓库发布。
+本仓库原创代码与文档采用 [GPL-2.0](LICENSE)。派生代码保留原作者声明，第三方组件按各自许可证使用。Git 源码树不包含预编译 kext、构建产物、Apple 系统文件、固件、个人身份或原始机器日志；按锁定上游提交通过 GitHub Actions 源码构建的开源 `Lilu` 与 `VoodooI2C` 快照连同许可证及构建记录归档在 [`deps-snapshot-202612`](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) Release 资产中。

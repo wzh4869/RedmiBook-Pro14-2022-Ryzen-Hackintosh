@@ -7,11 +7,11 @@ Basic RDNA 2 acceleration comes from [RembrandtGfx](https://github.com/caoshiyua
 | Purpose | Version and source |
 |---|---|
 | Graphics | [Radeon-680M-Hackintosh `4ac3e05b`: candidate 32 `VTrimZeroFloor`](https://github.com/wzh4869/Radeon-680M-Hackintosh/tree/4ac3e05b1436444de3ed554a1f38d2a989087844) |
-| Boot / plugin base | [OpenCore 1.0.8 DEBUG; Lilu 1.7.3 (CI 0249c3a9)](https://github.com/acidanthera/OpenCorePkg) / [Lilu run 40272911977](https://github.com/acidanthera/Lilu/actions/runs/40272911977) |
+| Boot / plugin base | [OpenCore 1.0.8 DEBUG](https://github.com/acidanthera/OpenCorePkg) / [Lilu 1.7.3 (source snapshot 0249c3a9)](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) ([run 50634226787](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/actions/runs/50634226787)) |
 | AMD kernel | [AMD Vanilla + local 25G332 match](https://github.com/AMD-OSX/AMD_Vanilla) |
 | SMC / battery | [VirtualSMC 1.3.8 / SMCBatteryManager](https://github.com/acidanthera/VirtualSMC) |
 | Audio | [AppleALC 1.9.8 + SimpleHDA 1.0.2; CX11880 layout 15](https://github.com/acidanthera/AppleALC) / [upstream](https://github.com/laobamac/SimpleHDA) |
-| I2C input | [VoodooI2C 2.9.1 (CI 927797d4) / VoodooI2CHID](https://github.com/VoodooI2C/VoodooI2C/actions/runs/44008802131) |
+| I2C input | [VoodooI2C 2.9.1 (source snapshot 927797d4) / VoodooI2CHID](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) ([run 50634226787](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/actions/runs/50634226787)) |
 | PS/2 input | [VoodooPS2Controller 2.3.7; keyboard plugin](https://github.com/acidanthera/VoodooPS2) |
 | Bluetooth | [BlueToolFixup 2.7.2](https://github.com/acidanthera/BrcmPatchRAM) / [RealtekBluetoothFirmware 1.0.2 source commit 22e501a8](https://github.com/yan-ad/bt-realtek/tree/22e501a8a0a7aba8bb4e594bc6f40b1a67391af9) (built locally) / [local Ready fix](../bluetooth/README.en.md) (merged upstream in [RealtekBluetoothCompat PR #3](https://github.com/tanner02/RealtekBluetoothCompat/pull/3) `f510a5cf`) |
 | Native Wi-Fi | [AirPort_RTW89 0.7.1-BETA official release](https://github.com/FranciumOS-org/AirPort_RTW89/releases/tag/v0.7.1-BETA) (commit `9470f4ea`): `AirPort_RTW89.kext` (with nested Front), `BroadTek.kext` 0.3.0, `OwlyAirLinkBridge.kext` 0.1.0 |
@@ -20,7 +20,7 @@ Basic RDNA 2 acceleration comes from [RembrandtGfx](https://github.com/caoshiyua
 | Storage / USB tethering | [NVMeFix 1.1.3 / HoRNDIS rel9.3 (bundle 9.2)](https://github.com/acidanthera/NVMeFix) / [upstream](https://github.com/TomHeaven/HoRNDIS) |
 | AMD MCE matching | [AppleMCEReporterDisabler 1.2, codeless XLNC personalities](https://github.com/mikigal/ryzen-hackintosh/tree/5a1fe91a142497b994b0b9af074135207dc4043b) |
 
-Pinned versions and download hashes are in [sources.lock.json](../sources.lock.json). Lilu and VoodooI2C use GitHub Actions artifacts, which require GitHub authentication and may expire; the original upstream account for RealtekBluetoothFirmware 1.0.2 is unavailable, so the lock file builds it from a pinned mirror source commit. Upstream Wi-Fi 0.8.0-BETA, unmerged PR #29 and GPU candidate 34 were evaluated locally offline only and are not applied to this baseline.
+Pinned versions and download hashes are in [sources.lock.json](../sources.lock.json). Lilu and VoodooI2C are now fetched from this repository's permanent [`deps-snapshot-202612`](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) Release (built from pinned upstream source commits, requiring no GitHub authentication and avoiding 90-day artifact expiry); the original upstream account for RealtekBluetoothFirmware 1.0.2 is unavailable, so the lock file builds it from a pinned mirror source commit. Upstream Wi-Fi 0.8.0-BETA, unmerged PR #29 and GPU candidate 34 were evaluated locally offline only and are not applied to this baseline.
 
 ## Differences from the running EFI
 

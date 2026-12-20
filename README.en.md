@@ -46,4 +46,4 @@ As of 2026-12-17, the system uses `MacPro7,1` and GPU candidate 32. macOS 15 res
 
 ## License
 
-Original code and documentation use [GPL-2.0](LICENSE). Derived source retains original attribution; third-party components retain their own licenses. Build output, Apple system files, firmware, personal identities and raw machine logs are not published with this repository.
+Original code and documentation use [GPL-2.0](LICENSE). Derived source retains original attribution; third-party components retain their own licenses. The Git source tree contains no prebuilt kexts, build output, Apple system files, firmware, personal identities or raw machine logs; open-source `Lilu` and `VoodooI2C` snapshots built from pinned upstream commits via GitHub Actions are archived with their licenses and provenance as [`deps-snapshot-202612`](https://github.com/wzh4869/RedmiBook-Pro14-2022-Ryzen-Hackintosh/releases/tag/deps-snapshot-202612) Release assets.
