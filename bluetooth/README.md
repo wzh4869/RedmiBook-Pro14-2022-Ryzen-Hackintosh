@@ -79,6 +79,6 @@ shasum -a 256 -c SOURCE_SHA256SUMS
 
 ## 来源和许可证
 
-基于 [tanner02/RealtekBluetoothCompat](https://github.com/tanner02/RealtekBluetoothCompat) 的固定提交 `ef5294418e3c4c228b72c7309ba13448e382fcec`，这是针对本机的独立适配，不代表上游支持 RTL8852B。源码采用 [GPL-2.0-only](LICENSE)。固定依赖和实测源码哈希见 [sources.lock.json](sources.lock.json)，第三方说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+基于 [tanner02/RealtekBluetoothCompat](https://github.com/tanner02/RealtekBluetoothCompat) 的固定提交 `ef5294418e3c4c228b72c7309ba13448e382fcec`，对应的 RTL8852B Tahoe Ready 配置已通过 [PR #3](https://github.com/tanner02/RealtekBluetoothCompat/pull/3) 合并至上游（提交 `f510a5cf`，2026-11-26）；本目录保留面向 RedmiBook EFI 装配的单配置构建入口。源码采用 [GPL-2.0-only](LICENSE)。固定依赖和实测源码哈希见 [sources.lock.json](sources.lock.json)，第三方说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 `generated/`、`build/` 和 `Dependencies/` 均被忽略；包含 Apple 原页的生成头文件和 kext 不在源码发布范围内。

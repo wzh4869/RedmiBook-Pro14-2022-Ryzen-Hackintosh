@@ -13,7 +13,7 @@
 | 音频 | [AppleALC 1.9.8 + SimpleHDA 1.0.2; CX11880 layout 15](https://github.com/acidanthera/AppleALC) / [upstream](https://github.com/laobamac/SimpleHDA) |
 | I2C 输入 | [VoodooI2C 2.9.1 (CI 927797d4) / VoodooI2CHID](https://github.com/VoodooI2C/VoodooI2C/actions/runs/44008802131) |
 | PS/2 输入 | [VoodooPS2Controller 2.3.7; keyboard plugin](https://github.com/acidanthera/VoodooPS2) |
-| 蓝牙 | [BlueToolFixup 2.7.2](https://github.com/acidanthera/BrcmPatchRAM) / [RealtekBluetoothFirmware 1.0.2 源码提交 22e501a8](https://github.com/yan-ad/bt-realtek/tree/22e501a8a0a7aba8bb4e594bc6f40b1a67391af9)（本地编译）/ [local Ready fix](../bluetooth/README.md) |
+| 蓝牙 | [BlueToolFixup 2.7.2](https://github.com/acidanthera/BrcmPatchRAM) / [RealtekBluetoothFirmware 1.0.2 源码提交 22e501a8](https://github.com/yan-ad/bt-realtek/tree/22e501a8a0a7aba8bb4e594bc6f40b1a67391af9)（本地编译）/ [local Ready fix](../bluetooth/README.md)（已合入上游 [RealtekBluetoothCompat PR #3](https://github.com/tanner02/RealtekBluetoothCompat/pull/3) `f510a5cf`） |
 | 原生 Wi-Fi | [AirPort_RTW89 0.7.1-BETA 官方 release](https://github.com/FranciumOS-org/AirPort_RTW89/releases/tag/v0.7.1-BETA)（commit `9470f4ea`）：`AirPort_RTW89.kext`（含嵌套 Front）、`BroadTek.kext` 0.3.0、`OwlyAirLinkBridge.kext` 0.1.0 |
 | Wi-Fi 历史构建记录 | [AirPort_RTW89 PR #11 提交 54ecd01 + 本地补丁](../wifi/README.md)，仅保留 0.7.0 时代参考，不用于当前 EFI |
 | Wi-Fi 兼容依赖 | [OCLP d9604c36: IOSkywalkFamily / IO80211FamilyLegacy / AMFIPass 1.4.1](https://github.com/dortania/OpenCore-Legacy-Patcher/tree/d9604c36a432eaf243ea18659ff4d208187452d7) |

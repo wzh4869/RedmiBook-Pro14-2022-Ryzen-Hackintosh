@@ -2,9 +2,11 @@
 
 This local RTL8852B Ready adaptation is based on
 [tanner02/RealtekBluetoothCompat](https://github.com/tanner02/RealtekBluetoothCompat),
-commit `ef5294418e3c4c228b72c7309ba13448e382fcec`. The source is distributed under
-GPL version 2 only; see [LICENSE](LICENSE). It is an independent local branch,
-not an upstream support declaration.
+commit `ef5294418e3c4c228b72c7309ba13448e382fcec`. The corresponding RTL8852B
+Tahoe Ready profile was merged upstream in
+[PR #3](https://github.com/tanner02/RealtekBluetoothCompat/pull/3)
+(`f510a5cf42897bdafd61052a2229aae0190019b2`, 2026-11-26). The source is
+distributed under GPL version 2 only; see [LICENSE](LICENSE).
 
 The code-validation routing approach is adapted from `BlueToolFixup.cpp`,
 created by Dhinak G (2021) in acidanthera/BrcmPatchRAM. The local source used

@@ -2,7 +2,13 @@
   "upstream": {
     "repository": "https://github.com/tanner02/RealtekBluetoothCompat",
     "commit": "ef5294418e3c4c228b72c7309ba13448e382fcec",
-    "license": "GPL-2.0-only"
+    "license": "GPL-2.0-only",
+    "upstream_pr_merged": {
+      "pr": 3,
+      "url": "https://github.com/tanner02/RealtekBluetoothCompat/pull/3",
+      "commit": "f510a5cf42897bdafd61052a2229aae0190019b2",
+      "merged_at": "2026-11-26"
+    }
   },
   "MacKernelSDK": {
     "repository": "https://github.com/acidanthera/MacKernelSDK.git",

@@ -79,6 +79,6 @@ The published generator produces a header byte-identical to the version tested o
 
 ## Source and license
 
-Based on [tanner02/RealtekBluetoothCompat](https://github.com/tanner02/RealtekBluetoothCompat), pinned at `ef5294418e3c4c228b72c7309ba13448e382fcec`. This is an independent adaptation for this machine, not a claim of upstream RTL8852B support. Source is licensed under [GPL-2.0-only](LICENSE). See [sources.lock.json](sources.lock.json) for dependency pins and tested-source hashes, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution.
+Based on [tanner02/RealtekBluetoothCompat](https://github.com/tanner02/RealtekBluetoothCompat), pinned at `ef5294418e3c4c228b72c7309ba13448e382fcec`. The corresponding RTL8852B Tahoe Ready profile was merged upstream in [PR #3](https://github.com/tanner02/RealtekBluetoothCompat/pull/3) (`f510a5cf`, November 26, 2026); this directory retains the machine-specific single-profile build entry for RedmiBook EFI assembly. Source is licensed under [GPL-2.0-only](LICENSE). See [sources.lock.json](sources.lock.json) for dependency pins and tested-source hashes, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution.
 
 `generated/`, `build/` and `Dependencies/` are ignored. Generated headers and kexts containing full Apple pages are excluded from the source publication.
